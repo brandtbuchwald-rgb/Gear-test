@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gear Optimizer</title>
+  <style>
+    body {
+      background: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .gear-circle {
+      position: relative;
+      width: 500px;
+      height: 500px;
+      margin: 30px auto;
+    }
+    .gear-slot {
+      position: absolute;
+      width: 120px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .gear-slot img {
+      max-width: 70px;
+      display: block;
+      margin: 0 auto 5px;
+    }
+    .center-char {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    select, button {
+      margin: 3px;
+      padding: 3px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    #totals {
+      margin-top: 20px;
+      padding: 15px;
+      background: #333;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    /* 🔹 Blue stat lines */
+    .stat-line {
+      color: #4db8ff;   /* light blue */
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .gear-name {
+      color: #ffcc00;   /* gold/yellow for gear names */
+      font-size: 12px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gear Optimizer</h1>
+
+  <div class="gear-circle">
+    <!-- Center character -->
+    <div class="center-char">
+      <img src="https://i.imgur.com/4AiXzf8.png" width="100">
+    </div>
+
+    <!-- 9 gear slots -->
+    <div class="gear-slot" id="helmet" style="top:0%; left:50%; transform:translate(-50%, -20%);"></div>
+    <div class="gear-slot" id="necklace" style="top:15%; left:10%;"></div>
+    <div class="gear-slot" id="armor" style="top:15%; right:10%;"></div>
+    <div class="gear-slot" id="gloves" style="top:40%; left:0%;"></div>
+    <div class="gear-slot" id="weapon" style="top:40%; right:0%;"></div>
+    <div class="gear-slot" id="ring" style="bottom:20%; left:10%;"></div>
+    <div class="gear-slot" id="belt" style="bottom:20%; right:10%;"></div>
+    <div class="gear-slot" id="boots" style="bottom:0%; left:50%; transform:translate(-50%, 20%);"></div>
+    <div class="gear-slot" id="cloak" style="top:60%; left:50%; transform:translate(-50%, -50%);"></div>
+  </div>
+
+  <div id="totals">
+    <h2>Total Stats</h2>
+    <p id="summary">Attack: 0% | Crit Chance: 0% | Crit Damage: 0% | Boss Damage: 0%</p>
+  </div>
+
+  <script>
+    const gearData = {
+      helmet: {
+        name: "Helmet",
+        items: {
+          helm1: {
+            name: "Iron Helm",
+            img: "https://i.imgur.com/2yaf2wb.png",
+            stats: [{ stat: "Attack", value: 10 }]
+          }
+        }
+      },
+      necklace: {
+        name: "Necklace",
+        items: {
+          neck1: {
+            name: "Ruby Necklace",
+            img: "https://i.imgur.com/1qf9Z5T.png",
+            stats: [{ stat: "Crit Chance", value: 8 }]
+          }
+        }
+      },
+      armor: {
+        name: "Armor",
+        items: {
+          armor1: {
+            name: "Steel Armor",
+            img: "https://i.imgur.com/3E2v4eW.png",
+            stats: [{ stat: "Boss Damage", value: 15 }]
+          }
+        }
+      },
+      gloves: {
+        name: "Gloves",
+        items: {
+          gloves1: {
+            name: "Swift Gloves",
+            img: "https://i.imgur.com/6f1M1vn.png",
+            stats: [{ stat: "Attack Speed", value: 12 }]
+          }
+        }
+      },
+      weapon: {
+        name: "Weapon",
+        items: {
+          hammer: {
+            name: "Darkness Hammer",
+            img: "https://i.imgur.com/VK5rRvn.png",
+            stats: [
+              { stat: "Attack", value: 26 },
+              { stat: "Crit Damage", value: 40 },
+              { stat: "Boss Damage", value: 40 }
+            ]
+          }
+        }
+      },
+      ring: {
+        name: "Ring",
+        items: {
+          ring1: {
+            name: "Golden Ring",
+            img: "https://i.imgur.com/Zx9D9bF.png",
+            stats: [{ stat: "Crit Damage", value: 20 }]
+          }
+        }
+      },
+      belt: {
+        name: "Belt",
+        items: {
+          belt1: {
+            name: "Leather Belt",
+            img: "https://i.imgur.com/uUoI7Xn.png",
+            stats: [{ stat: "Attack", value: 5 }]
+          }
+        }
+      },
+      boots: {
+        name: "Boots",
+        items: {
+          wind: {
+            name: "Supreme Greaves of Wind",
+            img: "https://i.imgur.com/3ClJ0Di.jpeg",
+            stats: [
+              { stat: "Attack", value: 10 },
+              { stat: "Move Speed", value: 26 },
+              { stat: "Crit Damage", value: 30 },
+              { stat: "Crit Chance", value: 8 }
+            ]
+          }
+        }
+      },
+      cloak: {
+        name: "Cloak",
+        items: {
+          cloak1: {
+            name: "Shadow Cloak",
+            img: "https://i.imgur.com/YT9z5M1.png",
+            stats: [{ stat: "Evasion", value: 12 }]
+          }
+        }
+      }
+    };
+
+    function renderSlots() {
+      for (let slot in gearData) {
+        const slotDiv = document.getElementById(slot);
+        if (!slotDiv) continue;
+
+        let html = `
+          <h4>${gearData[slot].name}</h4>
+          <select id="${slot}-select" onchange="selectItem('${slot}', this.value)">
+            <option value="">--Select--</option>`;
+        for (let key in gearData[slot].items) {
+          html += `<option value="${key}">${gearData[slot].items[key].name}</option>`;
+        }
+        html += `</select>
+          <div id="${slot}-display"></div>`;
+        slotDiv.innerHTML = html;
+      }
+    }
+
+    function selectItem(slot, itemKey) {
+      const slotData = gearData[slot];
+      if (!itemKey) return;
+      const item = slotData.items[itemKey];
+
+      document.getElementById(slot + "-select").style.display = "none";
+
+      let html = `<img src="${item.img}" alt="${item.name}">
+        <div class="gear-name">${item.name}</div>`;
+      item.stats.forEach(s => {
+        html += `<div class="stat-line">${s.stat}: ${s.value}%</div>`;
+      });
+      html += `<button onclick="resetSlot('${slot}')">Change</button>`;
+      document.getElementById(slot + "-display").innerHTML = html;
+
+      updateTotals();
+    }
+
+    function resetSlot(slot) {
+      document.getElementById(slot + "-select").style.display = "inline-block";
+      document.getElementById(slot + "-display").innerHTML = "";
+      updateTotals();
+    }
+
+    function updateTotals() {
+      let totals = { "Attack": 0, "Crit Chance": 0, "Crit Damage": 0, "Boss Damage": 0 };
+
+      for (let slot in gearData) {
+        const select = document.getElementById(slot + "-select");
+        if (select && select.value) {
+          const item = gearData[slot].items[select.value];
+          item.stats.forEach(s => {
+            if (totals[s.stat] !== undefined) {
+              totals[s.stat] += s.value;
+            }
+          });
+        }
+      }
+
+      document.getElementById("summary").textContent =
+        `Attack: ${totals["Attack"]}% | Crit Chance: ${totals["Crit Chance"]}% | Crit Damage: ${totals["Crit Damage"]}% | Boss Damage: ${totals["Boss Damage"]}%`;
+    }
+
+    renderSlots();
+  </script>
+</body>
+</html>
